@@ -79,6 +79,7 @@ def compute_standings(con, teams, matches):
         t["id"]: {
             "team": t, "played": 0, "wins": 0, "losses": 0,
             "sets_won": 0, "sets_lost": 0, "games_won": 0, "games_lost": 0,
+            "points": 0,
         }
         for t in teams
     }
@@ -113,6 +114,11 @@ def compute_standings(con, teams, matches):
             a["games_lost"] += m["s1a"] + m["s2a"]
             b["games_won"] += m["s1a"] + m["s2a"]
             b["games_lost"] += m["s1b"] + m["s2b"]
+        if max(t1_sets, t2_sets) == 2:
+            a["points"] += 3
+        else:
+            a["points"] += 2
+            b["points"] += 1
     rows = []
     for s in stats.values():
         rows.append({
@@ -124,7 +130,7 @@ def compute_standings(con, teams, matches):
             "sets_diff": s["sets_won"] - s["sets_lost"],
             "games": f"{s['games_won']}:{s['games_lost']}",
             "games_diff": s["games_won"] - s["games_lost"],
-            "points": s["wins"] * 2,
+            "points": s["points"],
         })
     rows.sort(key=lambda r: (-r["points"], -r["sets_diff"], -r["games_diff"], r["team"]["father"]))
     return rows
